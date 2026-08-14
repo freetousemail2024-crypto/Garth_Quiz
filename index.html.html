@@ -1,0 +1,5084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClassQuiz Pro v3</title>
+
+<style>
+:root{
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+    --success:#16a34a;
+    --danger:#dc2626;
+    --warning:#f59e0b;
+    --dark:#0f172a;
+    --text:#1e293b;
+    --muted:#64748b;
+    --border:#e2e8f0;
+    --bg:#f1f5f9;
+    --white:#fff;
+    --radius:16px;
+    --shadow:0 10px 30px rgba(15,23,42,.08);
+}
+
+*{box-sizing:border-box}
+
+html,body{
+    margin:0;
+    min-height:100%;
+    font-family:Inter,Arial,Helvetica,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+
+button,input,textarea,select{
+    font:inherit;
+}
+
+button{
+    border:0;
+    cursor:pointer;
+}
+
+.hidden{
+    display:none!important;
+}
+
+.screen{
+    min-height:100vh;
+    padding:24px;
+}
+
+.container{
+    width:min(1200px,100%);
+    margin:auto;
+}
+
+.card{
+    background:#fff;
+    border-radius:var(--radius);
+    padding:24px;
+    box-shadow:var(--shadow);
+    margin-bottom:20px;
+}
+
+.login-card{
+    max-width:700px;
+    margin:6vh auto;
+}
+
+.center{
+    text-align:center;
+}
+
+h1,h2,h3{
+    margin-top:0;
+}
+
+.subtitle{
+    color:var(--muted);
+    text-align:center;
+}
+
+.form-group{
+    margin-bottom:18px;
+}
+
+label{
+    display:block;
+    font-weight:700;
+    margin-bottom:7px;
+}
+
+input,textarea,select{
+    width:100%;
+    padding:13px 14px;
+    border:1px solid #cbd5e1;
+    border-radius:10px;
+    outline:none;
+    background:#fff;
+    color:var(--text);
+}
+
+textarea{
+    min-height:120px;
+    resize:vertical;
+}
+
+input:focus,
+textarea:focus,
+select:focus{
+    border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(37,99,235,.12);
+}
+
+.btn{
+    padding:12px 18px;
+    border-radius:10px;
+    font-weight:800;
+    transition:.2s;
+}
+
+.btn:hover{
+    transform:translateY(-1px);
+}
+
+.btn-primary{
+    background:var(--primary);
+    color:#fff;
+}
+
+.btn-primary:hover{
+    background:var(--primary-dark);
+}
+
+.btn-success{
+    background:var(--success);
+    color:#fff;
+}
+
+.btn-danger{
+    background:var(--danger);
+    color:#fff;
+}
+
+.btn-warning{
+    background:var(--warning);
+    color:#111827;
+}
+
+.btn-dark{
+    background:var(--dark);
+    color:#fff;
+}
+
+.btn-secondary{
+    background:#e2e8f0;
+    color:#0f172a;
+}
+
+.full{
+    width:100%;
+}
+
+.button-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:15px;
+}
+
+.error{
+    background:#fef2f2;
+    color:#991b1b;
+    border:1px solid #fecaca;
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:15px;
+}
+
+.success-message{
+    background:#ecfdf5;
+    color:#166534;
+    border:1px solid #bbf7d0;
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:15px;
+}
+
+.warning-message{
+    background:#fffbeb;
+    color:#92400e;
+    border:1px solid #fde68a;
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:15px;
+}
+
+.small{
+    font-size:13px;
+    color:var(--muted);
+}
+
+.logo{
+    width:68px;
+    height:68px;
+    border-radius:18px;
+    background:linear-gradient(135deg,#2563eb,#7c3aed);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:32px;
+    font-weight:900;
+    margin:0 auto 15px;
+}
+
+/* HOME */
+
+.quiz-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:14px;
+    margin-top:25px;
+}
+
+.quiz-card{
+    border:2px solid var(--border);
+    border-radius:14px;
+    padding:20px;
+    background:#fff;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.quiz-card:hover{
+    border-color:#93c5fd;
+    background:#eff6ff;
+    transform:translateY(-2px);
+}
+
+.quiz-card h3{
+    color:var(--primary);
+    margin-bottom:6px;
+}
+
+.quiz-card p{
+    color:var(--muted);
+    margin:4px 0;
+}
+
+/* QUIZ */
+
+.quiz-topbar{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:var(--dark);
+    color:#fff;
+    box-shadow:0 5px 20px rgba(0,0,0,.2);
+}
+
+.quiz-topbar-inner{
+    width:min(1200px,100%);
+    margin:auto;
+    padding:15px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+}
+
+.student-label{
+    font-weight:800;
+}
+
+.security-counter{
+    background:var(--warning);
+    color:#111827;
+    padding:8px 13px;
+    border-radius:999px;
+    font-weight:900;
+    white-space:nowrap;
+}
+
+.progress-container{
+    height:10px;
+    background:#cbd5e1;
+    border-radius:999px;
+    overflow:hidden;
+    margin:18px 0 8px;
+}
+
+.progress-bar{
+    height:100%;
+    width:0;
+    background:var(--primary);
+    transition:.2s;
+}
+
+.question-card{
+    margin-bottom:18px;
+}
+
+.question-number{
+    color:var(--primary);
+    font-weight:900;
+    font-size:13px;
+    text-transform:uppercase;
+    margin-bottom:8px;
+}
+
+.question-type{
+    display:inline-block;
+    background:#dbeafe;
+    color:#1d4ed8;
+    padding:5px 9px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:900;
+    margin-bottom:12px;
+}
+
+.question-text{
+    font-size:20px;
+    font-weight:800;
+    line-height:1.5;
+    margin-bottom:18px;
+    white-space:pre-wrap;
+}
+
+.answer-option{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    border:2px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.answer-option:hover{
+    background:#f8fafc;
+    border-color:#93c5fd;
+}
+
+.answer-option.selected{
+    border-color:var(--primary);
+    background:#eff6ff;
+}
+
+.answer-option input{
+    width:auto;
+    margin-top:4px;
+}
+
+.identification-answer{
+    margin-top:10px;
+}
+
+.enumeration-answer{
+    margin-top:10px;
+}
+
+.enum-row{
+    display:grid;
+    grid-template-columns:50px 1fr;
+    gap:10px;
+    align-items:center;
+    margin-bottom:10px;
+}
+
+.enum-number{
+    font-weight:900;
+    color:var(--primary);
+    text-align:center;
+}
+
+/* RESULT */
+
+.score{
+    font-size:64px;
+    font-weight:900;
+    color:var(--primary);
+    text-align:center;
+    margin:20px 0;
+}
+
+/* ADMIN */
+
+.admin-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.admin-nav{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:20px 0;
+}
+
+.quiz-tabs{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:8px;
+    margin:15px 0 20px;
+}
+
+.quiz-tab{
+    padding:12px 8px;
+    border-radius:9px;
+    background:#e2e8f0;
+    font-weight:800;
+}
+
+.quiz-tab.active{
+    background:var(--primary);
+    color:#fff;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.stat{
+    border:1px solid var(--border);
+    background:#f8fafc;
+    padding:18px;
+    border-radius:12px;
+}
+
+.stat-number{
+    font-size:30px;
+    font-weight:900;
+    color:var(--primary);
+    margin-top:5px;
+}
+
+.editor-layout{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.question-editor{
+    background:#f8fafc;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:18px;
+    margin-bottom:15px;
+}
+
+.question-editor-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.option-editor{
+    display:grid;
+    grid-template-columns:35px 1fr auto;
+    gap:8px;
+    align-items:center;
+    margin-bottom:8px;
+}
+
+.option-letter{
+    text-align:center;
+    font-weight:900;
+    color:var(--primary);
+}
+
+.type-settings{
+    border:1px solid #bfdbfe;
+    background:#eff6ff;
+    border-radius:12px;
+    padding:15px;
+    margin:15px 0;
+}
+
+.records-wrap{
+    overflow-x:auto;
+    border:1px solid var(--border);
+    border-radius:12px;
+}
+
+.records-table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:1000px;
+}
+
+.records-table th,
+.records-table td{
+    padding:12px;
+    border-bottom:1px solid var(--border);
+    text-align:left;
+}
+
+.records-table th{
+    background:#f8fafc;
+    font-size:13px;
+    color:#475569;
+}
+
+.records-table tr:hover td{
+    background:#f8fafc;
+}
+
+.badge{
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:900;
+}
+
+.badge-green{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.badge-yellow{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.badge-red{
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.badge-blue{
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.section-filter{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.detail-overlay{
+    position:fixed;
+    inset:0;
+    z-index:500;
+    overflow:auto;
+    padding:20px;
+    background:rgba(15,23,42,.7);
+}
+
+.answer-review{
+    padding:15px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    margin-bottom:10px;
+}
+
+.correct{
+    background:#f0fdf4;
+    border-color:#86efac;
+}
+
+.wrong{
+    background:#fef2f2;
+    border-color:#fca5a5;
+}
+
+.unanswered{
+    background:#fffbeb;
+    border-color:#fde68a;
+}
+
+.student-summary{
+    background:#f8fafc;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:18px;
+    margin-bottom:15px;
+}
+
+.security-warning{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:1000;
+    width:min(700px,calc(100% - 30px));
+    background:#fef3c7;
+    color:#92400e;
+    border:2px solid var(--warning);
+    padding:15px;
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+    font-weight:800;
+}
+
+.security-warning.danger{
+    background:#fee2e2;
+    color:#991b1b;
+    border-color:#dc2626;
+}
+
+.accepted-answer{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:8px;
+    margin-bottom:8px;
+}
+
+@media(max-width:900px){
+    .stats{
+        grid-template-columns:repeat(3,1fr);
+    }
+
+    .editor-layout{
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:700px){
+    .quiz-grid{
+        grid-template-columns:1fr;
+    }
+
+    .quiz-tabs{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .stats{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .section-filter{
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:500px){
+    .screen{
+        padding:12px;
+    }
+
+    .card{
+        padding:18px;
+    }
+
+    .quiz-topbar-inner{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    .question-text{
+        font-size:18px;
+    }
+
+    .option-editor{
+        grid-template-columns:30px 1fr;
+    }
+
+    .option-editor button{
+        grid-column:2;
+    }
+}
+
+@media print{
+    body{
+        display:none!important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+<section id="homeScreen" class="screen">
+<div class="container">
+
+<div class="card login-card">
+
+<div class="logo">Q</div>
+
+<h1 class="center">ClassQuiz Pro</h1>
+
+<p class="subtitle">
+Create and take quizzes with Multiple Choice, Identification,
+and Enumeration questions.
+</p>
+
+<div id="homeQuizGrid" class="quiz-grid"></div>
+
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:25px 0">
+
+<button class="btn btn-dark full" onclick="openTeacherLogin()">
+Teacher Dashboard
+</button>
+
+</div>
+</div>
+</section>
+
+
+<!-- STUDENT LOGIN -->
+<section id="studentScreen" class="screen hidden">
+<div class="container">
+
+<div class="card login-card">
+
+<h1 id="studentQuizTitle">Quiz</h1>
+
+<p class="subtitle">
+Enter your information to begin.
+</p>
+
+<div id="studentError" class="error hidden"></div>
+
+<div class="form-group">
+<label>Student Name</label>
+<input
+    type="text"
+    id="studentName"
+    placeholder="Enter your full name">
+</div>
+
+<div class="form-group">
+<label>Class / Section</label>
+<input
+    type="text"
+    id="studentSection"
+    placeholder="Example: Grade 10 - Rizal">
+</div>
+
+<div class="form-group">
+<label>Quiz Access Code</label>
+<input
+    type="text"
+    id="studentQuizCode"
+    placeholder="Enter quiz code"
+    autocomplete="off">
+</div>
+
+<button class="btn btn-primary full" onclick="startQuiz()">
+Start Quiz
+</button>
+
+<button
+    class="btn btn-secondary full"
+    style="margin-top:10px"
+    onclick="goHome()">
+Back
+</button>
+
+</div>
+</div>
+</section>
+
+
+<!-- TEACHER LOGIN -->
+<section id="teacherLoginScreen" class="screen hidden">
+<div class="container">
+
+<div class="card login-card">
+
+<h1 class="center">Teacher Login</h1>
+
+<p class="subtitle">
+Manage questions, quizzes, and student records.
+</p>
+
+<div id="teacherLoginError" class="error hidden"></div>
+
+<div class="form-group">
+<label>Username</label>
+<input
+    type="text"
+    id="teacherUsername"
+    placeholder="Teacher username">
+</div>
+
+<div class="form-group">
+<label>Password</label>
+<input
+    type="password"
+    id="teacherPassword"
+    placeholder="Teacher password">
+</div>
+
+<button class="btn btn-dark full" onclick="teacherLogin()">
+Sign In
+</button>
+
+<button
+    class="btn btn-secondary full"
+    style="margin-top:10px"
+    onclick="goHome()">
+Back
+</button>
+
+</div>
+</div>
+</section>
+
+
+<!-- QUIZ -->
+<section id="quizScreen" class="hidden">
+
+<div class="quiz-topbar">
+<div class="quiz-topbar-inner">
+
+<div>
+<strong id="quizHeaderTitle">Quiz</strong>
+<div id="quizStudentName" class="student-label"></div>
+</div>
+
+<div class="security-counter">
+Security Events:
+<span id="securityCount">0</span>/3
+</div>
+
+</div>
+</div>
+
+<div class="screen">
+<div class="container">
+
+<div class="card">
+
+<h2 id="quizTitleDisplay">Quiz</h2>
+
+<p id="quizInstructionsDisplay" class="small"></p>
+
+<div class="progress-container">
+<div id="progressBar" class="progress-bar"></div>
+</div>
+
+<div id="progressText" class="small">
+0 questions answered
+</div>
+
+</div>
+
+<form id="quizForm"></form>
+
+<div class="card center">
+<button
+    type="button"
+    class="btn btn-success"
+    onclick="submitQuiz(false)">
+Submit Quiz
+</button>
+</div>
+
+</div>
+</div>
+</section>
+
+
+<!-- RESULT -->
+<section id="resultScreen" class="screen hidden">
+<div class="container">
+
+<div class="card">
+
+<h1 class="center">Quiz Completed</h1>
+
+<div id="resultScore" class="score">0%</div>
+
+<h2 id="resultMessage" class="center"></h2>
+
+<div id="resultInformation"></div>
+
+<button class="btn btn-primary full" onclick="goHome()">
+Return Home
+</button>
+
+</div>
+</div>
+</section>
+
+
+<!-- TEACHER DASHBOARD -->
+<section id="adminScreen" class="screen hidden">
+<div class="container">
+
+<div class="card">
+
+<div class="admin-header">
+
+<div>
+<h1>Teacher Dashboard</h1>
+<div class="small">
+Signed in as <strong id="teacherDisplay"></strong>
+</div>
+</div>
+
+<button class="btn btn-danger" onclick="teacherLogout()">
+Log Out
+</button>
+
+</div>
+
+<div class="admin-nav">
+
+<button
+    id="recordsButton"
+    class="btn btn-primary"
+    onclick="showAdminSection('records')">
+Student Records
+</button>
+
+<button
+    id="editorButton"
+    class="btn btn-secondary"
+    onclick="showAdminSection('editor')">
+Quiz Editor
+</button>
+
+</div>
+
+<div id="adminStatus" class="success-message hidden"></div>
+<div id="googleSheetsStatus" class="small" style="margin-bottom:15px"></div>
+
+<h2>Select Quiz</h2>
+
+<div id="adminQuizTabs" class="quiz-tabs"></div>
+
+<div style="
+background:#eff6ff;
+border:1px solid #bfdbfe;
+padding:15px;
+border-radius:12px;
+margin-bottom:20px;
+">
+
+<strong id="selectedQuizName">Quiz 1</strong>
+
+<div
+    id="selectedQuizCode"
+    class="small"
+    style="margin-top:5px">
+</div>
+
+</div>
+
+
+<!-- RECORDS -->
+<div id="recordsSection">
+
+<div class="stats">
+
+<div class="stat">
+<div class="small">Submissions</div>
+<div id="statSubmissions" class="stat-number">0</div>
+</div>
+
+<div class="stat">
+<div class="small">Students</div>
+<div id="statStudents" class="stat-number">0</div>
+</div>
+
+<div class="stat">
+<div class="small">Sections</div>
+<div id="statSections" class="stat-number">0</div>
+</div>
+
+<div class="stat">
+<div class="small">Average</div>
+<div id="statAverage" class="stat-number">0%</div>
+</div>
+
+<div class="stat">
+<div class="small">Security Events</div>
+<div id="statSecurity" class="stat-number">0</div>
+</div>
+
+</div>
+
+<div class="section-filter">
+
+<input
+    type="text"
+    id="recordSearch"
+    placeholder="Search student or class/section..."
+    oninput="renderRecords()">
+
+<select id="sectionFilter" onchange="renderRecords()">
+<option value="">All Classes / Sections</option>
+</select>
+
+</div>
+
+<div class="button-row" style="margin-bottom:20px">
+
+<button class="btn btn-secondary" onclick="refreshRecordsFromGoogleSheets()">
+Refresh
+</button>
+
+<button class="btn btn-secondary" onclick="exportRecords()">
+Export
+</button>
+
+<button class="btn btn-danger" onclick="clearRecords()">
+ Delete All Records
+</button>
+
+</div>
+
+<div id="recordsContainer"></div>
+
+</div>
+
+
+<!-- EDITOR -->
+<div id="editorSection" class="hidden">
+
+<div class="editor-layout">
+
+<div>
+
+<div class="form-group">
+<label>Quiz Title</label>
+<input
+    type="text"
+    id="quizTitleInput"
+    placeholder="Example: Biology Chapter 1">
+</div>
+
+<div class="form-group">
+<label>Quiz Access Code</label>
+<input
+    type="text"
+    id="quizCodeInput"
+    maxlength="40"
+    placeholder="Example: BIO101">
+</div>
+
+<div class="form-group">
+<label>Instructions</label>
+<textarea
+    id="quizInstructionsInput"
+    placeholder="Enter instructions..."></textarea>
+</div>
+
+</div>
+
+<div>
+
+<div class="card"
+style="background:#f8fafc;border:1px solid #e2e8f0">
+
+<h3>Question Types</h3>
+
+<ul class="small">
+<li><strong>Multiple Choice:</strong> one correct option.</li>
+<li><strong>Identification:</strong> text answer.</li>
+<li><strong>Enumeration:</strong> multiple required answers.</li>
+<li>Identification can accept multiple valid answers.</li>
+<li>Enumeration answers are checked case-insensitively.</li>
+<li>Leaving fullscreen/focus can create a security event.</li>
+</ul>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="button-row">
+
+<button class="btn btn-success" onclick="saveQuiz()">
+Save Quiz
+</button>
+
+<button class="btn btn-primary" onclick="addQuestion()">
++ Add Question
+</button>
+
+<button class="btn btn-secondary" onclick="exportQuiz()">
+Export Quiz
+</button>
+
+<button
+    class="btn btn-secondary"
+    onclick="document.getElementById('importFile').click()">
+Import Quiz
+</button>
+
+<input
+    type="file"
+    id="importFile"
+    class="hidden"
+    accept=".json"
+    onchange="importQuiz(event)">
+
+</div>
+
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:25px 0">
+
+<h2>Questions</h2>
+
+<div id="questionEditors"></div>
+
+</div>
+
+</div>
+</div>
+</section>
+
+
+<!-- RECORD DETAIL -->
+<div id="recordDetail" class="detail-overlay hidden">
+
+<div class="container">
+
+<div class="card">
+
+<div style="
+display:flex;
+justify-content:space-between;
+gap:15px;
+align-items:flex-start;
+">
+
+<div>
+<h2 id="detailName">Student</h2>
+<div id="detailMeta" class="small"></div>
+</div>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn btn-danger" onclick="deleteCurrentRecord()">
+Delete Record
+</button>
+
+<button class="btn btn-secondary" onclick="closeRecordDetail()">
+Close
+</button>
+</div>
+
+</div>
+
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:20px 0">
+
+<div id="detailAnswers"></div>
+
+</div>
+</div>
+</div>
+
+
+<!-- SECURITY WARNING -->
+<div id="securityWarning" class="security-warning hidden"></div>
+
+
+<script>
+
+const DEMO_USERNAME = "teacher";
+const DEMO_PASSWORD = "teacher123";
+
+const QUIZ_KEY = "classquiz_pro_v3_quizzes";
+const RECORD_KEY = "classquiz_pro_v3_records";
+const SESSION_KEY = "classquiz_pro_v3_teacher";
+
+/* =========================================================
+   GOOGLE SHEETS CONNECTION
+   Paste your deployed Google Apps Script Web App URL here.
+========================================================= */
+const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzPWcxEf73GXPD1DPaC-VFAlnAEnsqrnvzUSG1HnlNx5J3zf0xlunldq_3nzUlUZxKtMw/exec";
+
+
+let quizzes = {};
+let records = {};
+
+let currentQuizNumber = 1;
+let currentStudentQuiz = null;
+
+let currentQuiz = null;
+let currentStudent = "";
+let currentStudentSection = "";
+
+let answers = [];
+let securityEvents = 0;
+
+let quizStarted = false;
+let quizSubmitted = false;
+let submitting = false;
+
+let attemptId = null;
+let currentRecordId = null;
+
+
+/* =========================================================
+   BASIC HELPERS
+========================================================= */
+
+function $(id){
+    return document.getElementById(id);
+}
+
+function clone(value){
+    return JSON.parse(JSON.stringify(value));
+}
+
+function generateId(prefix="id"){
+    if(window.crypto && crypto.randomUUID){
+        return prefix + "_" + crypto.randomUUID();
+    }
+
+    return prefix + "_" +
+        Date.now() + "_" +
+        Math.random().toString(36).slice(2);
+}
+
+function escapeHTML(value){
+    return String(value ?? "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+}
+
+function normalizeAnswer(value){
+    return String(value ?? "")
+        .trim()
+        .replace(/\s+/g," ")
+        .toLowerCase();
+}
+
+function formatDate(value){
+    const date = new Date(value);
+
+    if(Number.isNaN(date.getTime())){
+        return String(value || "");
+    }
+
+    return date.toLocaleString();
+}
+
+function showScreen(id){
+
+    [
+        "homeScreen",
+        "studentScreen",
+        "teacherLoginScreen",
+        "quizScreen",
+        "resultScreen",
+        "adminScreen"
+    ].forEach(screen=>{
+        $(screen).classList.add("hidden");
+    });
+
+    $(id).classList.remove("hidden");
+}
+
+
+/* =========================================================
+   QUIZ DATA
+========================================================= */
+
+function createQuestion(type="multiple"){
+
+    if(type === "identification"){
+        return {
+            id:generateId("question"),
+            type:"identification",
+            question:"New identification question",
+            acceptedAnswers:["Correct answer"]
+        };
+    }
+
+    if(type === "enumeration"){
+        return {
+            id:generateId("question"),
+            type:"enumeration",
+            question:"New enumeration question",
+            requiredAnswers:[
+                "Answer 1",
+                "Answer 2",
+                "Answer 3"
+            ]
+        };
+    }
+
+    return {
+        id:generateId("question"),
+        type:"multiple",
+        question:"New multiple choice question",
+        options:[
+            "Choice A",
+            "Choice B",
+            "Choice C",
+            "Choice D"
+        ],
+        answer:0
+    };
+}
+
+function createQuiz(number){
+
+    return {
+        id:number,
+
+        title:"Quiz " + number,
+
+        code:"QUIZ" + number,
+
+        instructions:
+            "Read each question carefully and answer all questions.",
+
+        questions:[
+            {
+                id:generateId("question"),
+                type:"multiple",
+                question:"What is the capital of the Philippines?",
+                options:[
+                    "Manila",
+                    "Cebu",
+                    "Davao",
+                    "Baguio"
+                ],
+                answer:0
+            },
+            {
+                id:generateId("question"),
+                type:"identification",
+                question:"What is the largest planet in our solar system?",
+                acceptedAnswers:[
+                    "Jupiter"
+                ]
+            },
+            {
+                id:generateId("question"),
+                type:"enumeration",
+                question:
+                    "Enumerate the three primary colors.",
+                requiredAnswers:[
+                    "Red",
+                    "Blue",
+                    "Yellow"
+                ]
+            }
+        ]
+    };
+}
+
+function createDefaultQuizzes(){
+
+    const data = {};
+
+    for(let i=1;i<=10;i++){
+        data[i] = createQuiz(i);
+    }
+
+    return data;
+}
+
+function repairQuestion(question){
+
+    if(!question.id){
+        question.id = generateId("question");
+    }
+
+    if(!question.type){
+
+        if(
+            Array.isArray(question.options) &&
+            typeof question.answer !== "undefined"
+        ){
+            question.type = "multiple";
+        }else{
+            question.type = "multiple";
+        }
+    }
+
+    if(question.type === "multiple"){
+
+        if(!Array.isArray(question.options)){
+            question.options = [
+                "Choice A",
+                "Choice B",
+                "Choice C",
+                "Choice D"
+            ];
+        }
+
+        if(typeof question.answer !== "number"){
+            question.answer = 0;
+        }
+    }
+
+    if(question.type === "identification"){
+
+        if(!Array.isArray(question.acceptedAnswers)){
+            question.acceptedAnswers = [
+                question.answer || "Correct answer"
+            ];
+        }
+
+        delete question.options;
+        delete question.answer;
+    }
+
+    if(question.type === "enumeration"){
+
+        if(!Array.isArray(question.requiredAnswers)){
+            question.requiredAnswers = [
+                "Answer 1",
+                "Answer 2"
+            ];
+        }
+
+        delete question.options;
+        delete question.answer;
+    }
+
+    return question;
+}
+
+function repairQuiz(quiz,number){
+
+    quiz.id = number;
+
+    if(!quiz.title){
+        quiz.title = "Quiz " + number;
+    }
+
+    if(!quiz.code){
+        quiz.code = "QUIZ" + number;
+    }
+
+    if(!quiz.instructions){
+        quiz.instructions = "";
+    }
+
+    if(!Array.isArray(quiz.questions)){
+        quiz.questions = [];
+    }
+
+    quiz.questions.forEach(repairQuestion);
+
+    return quiz;
+}
+
+function loadQuizzes(){
+
+    try{
+
+        const saved = localStorage.getItem(QUIZ_KEY);
+
+        if(!saved){
+
+            const defaults = createDefaultQuizzes();
+
+            localStorage.setItem(
+                QUIZ_KEY,
+                JSON.stringify(defaults)
+            );
+
+            return defaults;
+        }
+
+        const parsed = JSON.parse(saved);
+        const defaults = createDefaultQuizzes();
+
+        for(let i=1;i<=10;i++){
+
+            if(!parsed[i]){
+                parsed[i] = defaults[i];
+            }
+
+            parsed[i] = repairQuiz(parsed[i],i);
+        }
+
+        return parsed;
+
+    }catch(error){
+
+        return createDefaultQuizzes();
+    }
+}
+
+function saveQuizzes(){
+
+    localStorage.setItem(
+        QUIZ_KEY,
+        JSON.stringify(quizzes)
+    );
+}
+
+function getQuiz(number){
+
+    if(!quizzes[number]){
+        quizzes[number] = createQuiz(number);
+        saveQuizzes();
+    }
+
+    return repairQuiz(quizzes[number],number);
+}
+
+function loadRecords(){
+
+    try{
+
+        const saved = localStorage.getItem(RECORD_KEY);
+
+        return saved ? JSON.parse(saved) : {};
+
+    }catch(error){
+
+        return {};
+    }
+}
+
+function saveRecords(){
+
+    localStorage.setItem(
+        RECORD_KEY,
+        JSON.stringify(records)
+    );
+}
+
+function getRecords(number){
+
+    if(!Array.isArray(records[number])){
+        records[number] = [];
+    }
+
+    return records[number];
+}
+
+
+/* =========================================================
+   HOME
+========================================================= */
+
+function renderHomeQuizzes(){
+
+    const grid = $("homeQuizGrid");
+
+    grid.innerHTML = "";
+
+    for(let i=1;i<=10;i++){
+
+        const quiz = getQuiz(i);
+
+        const card = document.createElement("div");
+
+        card.className = "quiz-card";
+
+        card.onclick = ()=>selectQuiz(i);
+
+        const typeCounts = {
+            multiple:0,
+            identification:0,
+            enumeration:0
+        };
+
+        quiz.questions.forEach(q=>{
+            if(typeCounts[q.type] !== undefined){
+                typeCounts[q.type]++;
+            }
+        });
+
+        card.innerHTML = `
+            <h3>${escapeHTML(quiz.title)}</h3>
+
+            <p>Quiz ${i}</p>
+
+            <p style="margin-top:8px">
+                ${quiz.questions.length} question(s)
+            </p>
+
+            <p style="margin-top:8px">
+                <span class="badge badge-blue">
+                    ${typeCounts.multiple} MC
+                </span>
+
+                <span class="badge badge-green">
+                    ${typeCounts.identification} ID
+                </span>
+
+                <span class="badge badge-yellow">
+                    ${typeCounts.enumeration} Enum
+                </span>
+            </p>
+        `;
+
+        grid.appendChild(card);
+    }
+}
+
+
+/* =========================================================
+   STUDENT LOGIN
+========================================================= */
+
+function selectQuiz(number){
+
+    currentStudentQuiz = number;
+
+    const quiz = getQuiz(number);
+
+    $("studentQuizTitle").textContent =
+        quiz.title;
+
+    $("studentName").value = "";
+    $("studentSection").value = "";
+    $("studentQuizCode").value = "";
+
+    $("studentError").classList.add("hidden");
+
+    showScreen("studentScreen");
+
+    setTimeout(
+        ()=>$("studentName").focus(),
+        100
+    );
+}
+
+function startQuiz(){
+
+    const name =
+        $("studentName").value.trim();
+
+    const section =
+        $("studentSection").value.trim();
+
+    const enteredCode =
+        $("studentQuizCode")
+            .value
+            .trim()
+            .toUpperCase();
+
+    const quiz =
+        getQuiz(currentStudentQuiz);
+
+    const error =
+        $("studentError");
+
+    error.classList.add("hidden");
+
+    if(!name){
+
+        error.textContent =
+            "Please enter your name.";
+
+        error.classList.remove("hidden");
+
+        return;
+    }
+
+    if(!section){
+
+        error.textContent =
+            "Please enter your class / section.";
+
+        error.classList.remove("hidden");
+
+        return;
+    }
+
+    if(!enteredCode){
+
+        error.textContent =
+            "Please enter the quiz access code.";
+
+        error.classList.remove("hidden");
+
+        return;
+    }
+
+    if(
+        enteredCode !==
+        String(quiz.code)
+            .trim()
+            .toUpperCase()
+    ){
+
+        error.textContent =
+            "Incorrect quiz access code.";
+
+        error.classList.remove("hidden");
+
+        return;
+    }
+
+    if(!quiz.questions.length){
+
+        error.textContent =
+            "This quiz has no questions yet.";
+
+        error.classList.remove("hidden");
+
+        return;
+    }
+
+    currentStudent = name;
+    currentStudentSection = section;
+
+    currentQuiz = clone(quiz);
+
+    attemptId = generateId("attempt");
+
+    answers =
+        new Array(currentQuiz.questions.length)
+        .fill(null);
+
+    securityEvents = 0;
+
+    quizStarted = true;
+    quizSubmitted = false;
+    submitting = false;
+
+    renderQuiz();
+
+    showScreen("quizScreen");
+
+    $("securityCount").textContent =
+        securityEvents;
+
+    enterFullscreen();
+}
+
+
+/* =========================================================
+   STUDENT QUIZ RENDERING
+========================================================= */
+
+function renderQuiz(){
+
+    $("quizHeaderTitle").textContent =
+        currentQuiz.title;
+
+    $("quizStudentName").textContent =
+        "Student: " +
+        currentStudent +
+        " | Class/Section: " +
+        currentStudentSection;
+
+    $("quizTitleDisplay").textContent =
+        currentQuiz.title;
+
+    $("quizInstructionsDisplay").textContent =
+        currentQuiz.instructions || "";
+
+    const form = $("quizForm");
+
+    form.innerHTML = "";
+
+    currentQuiz.questions.forEach(
+        (question,index)=>{
+
+        const card =
+            document.createElement("div");
+
+        card.className =
+            "card question-card";
+
+        const typeName =
+            getQuestionTypeName(question.type);
+
+        card.innerHTML = `
+
+            <div class="question-number">
+                Question ${index + 1}
+            </div>
+
+            <div class="question-type">
+                ${typeName}
+            </div>
+
+            <div class="question-text"></div>
+
+            <div class="answer-area"></div>
+        `;
+
+        card.querySelector(".question-text")
+            .textContent =
+            question.question;
+
+        const answerArea =
+            card.querySelector(".answer-area");
+
+        if(question.type === "multiple"){
+
+            renderMultipleChoiceStudent(
+                answerArea,
+                question,
+                index
+            );
+
+        }else if(
+            question.type === "identification"
+        ){
+
+            renderIdentificationStudent(
+                answerArea,
+                question,
+                index
+            );
+
+        }else if(
+            question.type === "enumeration"
+        ){
+
+            renderEnumerationStudent(
+                answerArea,
+                question,
+                index
+            );
+        }
+
+        form.appendChild(card);
+    });
+
+    updateProgress();
+}
+
+function getQuestionTypeName(type){
+
+    if(type === "identification"){
+        return "Identification";
+    }
+
+    if(type === "enumeration"){
+        return "Enumeration";
+    }
+
+    return "Multiple Choice";
+}
+
+function renderMultipleChoiceStudent(
+    container,
+    question,
+    index
+){
+
+    question.options.forEach(
+        (option,optionIndex)=>{
+
+        const label =
+            document.createElement("label");
+
+        label.className =
+            "answer-option";
+
+        if(
+            answers[index] === optionIndex
+        ){
+            label.classList.add("selected");
+        }
+
+        const radio =
+            document.createElement("input");
+
+        radio.type = "radio";
+        radio.name = "question_" + index;
+        radio.value = optionIndex;
+
+        radio.checked =
+            answers[index] === optionIndex;
+
+        radio.addEventListener(
+            "change",
+            ()=>{
+
+                answers[index] =
+                    optionIndex;
+
+                updateMultipleChoiceOptions(index);
+
+                updateProgress();
+            }
+        );
+
+        const span =
+            document.createElement("span");
+
+        span.textContent = option;
+
+        label.appendChild(radio);
+        label.appendChild(span);
+
+        container.appendChild(label);
+    });
+}
+
+function updateMultipleChoiceOptions(index){
+
+    document
+        .querySelectorAll(
+            `input[name="question_${index}"]`
+        )
+        .forEach(input=>{
+
+            const option =
+                input.closest(".answer-option");
+
+            if(option){
+
+                option.classList.toggle(
+                    "selected",
+                    input.checked
+                );
+            }
+        });
+}
+
+function renderIdentificationStudent(
+    container,
+    question,
+    index
+){
+
+    const wrapper =
+        document.createElement("div");
+
+    wrapper.className =
+        "identification-answer";
+
+    wrapper.innerHTML = `
+
+        <label>
+            Your Answer
+        </label>
+
+        <input
+            type="text"
+            id="identification_${index}"
+            placeholder="Type your answer..."
+            autocomplete="off">
+    `;
+
+    container.appendChild(wrapper);
+
+    const input =
+        wrapper.querySelector("input");
+
+    input.value =
+        answers[index] || "";
+
+    input.addEventListener(
+        "input",
+        ()=>{
+
+            answers[index] =
+                input.value.trim() || null;
+
+            updateProgress();
+        }
+    );
+}
+
+function renderEnumerationStudent(
+    container,
+    question,
+    index
+){
+
+    const wrapper =
+        document.createElement("div");
+
+    wrapper.className =
+        "enumeration-answer";
+
+    const count =
+        question.requiredAnswers.length;
+
+    let html = `
+        <div class="small" style="margin-bottom:10px">
+            Enter ${count} answer(s).
+            Order does not matter.
+        </div>
+    `;
+
+    for(let i=0;i<count;i++){
+
+        html += `
+            <div class="enum-row">
+
+                <div class="enum-number">
+                    ${i + 1}
+                </div>
+
+                <input
+                    type="text"
+                    class="enum-input"
+                    data-question="${index}"
+                    data-position="${i}"
+                    placeholder="Answer ${i + 1}"
+                    autocomplete="off">
+
+            </div>
+        `;
+    }
+
+    wrapper.innerHTML = html;
+
+    container.appendChild(wrapper);
+
+    const inputs =
+        wrapper.querySelectorAll(".enum-input");
+
+    const saved =
+        Array.isArray(answers[index])
+            ? answers[index]
+            : [];
+
+    inputs.forEach((input,i)=>{
+
+        input.value =
+            saved[i] || "";
+
+        input.addEventListener(
+            "input",
+            ()=>{
+
+                const values =
+                    [...inputs].map(
+                        item=>item.value.trim()
+                    );
+
+                answers[index] =
+                    values.some(Boolean)
+                        ? values
+                        : null;
+
+                updateProgress();
+            }
+        );
+    });
+}
+
+
+/* =========================================================
+   ANSWER CHECKING
+========================================================= */
+
+function checkQuestionAnswer(
+    question,
+    studentAnswer
+){
+
+    if(question.type === "multiple"){
+
+        if(studentAnswer === null){
+            return false;
+        }
+
+        return Number(studentAnswer) ===
+            Number(question.answer);
+    }
+
+    if(question.type === "identification"){
+
+        if(
+            !studentAnswer ||
+            !String(studentAnswer).trim()
+        ){
+            return false;
+        }
+
+        const student =
+            normalizeAnswer(studentAnswer);
+
+        return question.acceptedAnswers.some(
+            answer =>
+                normalizeAnswer(answer) === student
+        );
+    }
+
+    if(question.type === "enumeration"){
+
+        if(!Array.isArray(studentAnswer)){
+            return false;
+        }
+
+        const required =
+            question.requiredAnswers
+                .map(normalizeAnswer)
+                .filter(Boolean);
+
+        const provided =
+            studentAnswer
+                .map(normalizeAnswer)
+                .filter(Boolean);
+
+        if(provided.length !== required.length){
+            return false;
+        }
+
+        const requiredUnique =
+            [...new Set(required)];
+
+        const providedUnique =
+            [...new Set(provided)];
+
+        if(
+            requiredUnique.length !==
+            providedUnique.length
+        ){
+            return false;
+        }
+
+        return requiredUnique.every(
+            answer =>
+                providedUnique.includes(answer)
+        );
+    }
+
+    return false;
+}
+
+
+/* =========================================================
+   PROGRESS
+========================================================= */
+
+function isAnswered(answer){
+
+    if(answer === null){
+        return false;
+    }
+
+    if(Array.isArray(answer)){
+        return answer.some(
+            value=>String(value).trim()
+        );
+    }
+
+    return String(answer).trim() !== "";
+}
+
+function updateProgress(){
+
+    if(!currentQuiz){
+        return;
+    }
+
+    const total =
+        currentQuiz.questions.length;
+
+    const answered =
+        answers.filter(isAnswered).length;
+
+    const percent =
+        total
+            ? Math.round(answered / total * 100)
+            : 0;
+
+    $("progressBar").style.width =
+        percent + "%";
+
+    $("progressText").textContent =
+        answered +
+        " of " +
+        total +
+        " questions answered (" +
+        percent +
+        "%)";
+}
+
+
+
+/* =========================================================
+   GOOGLE SHEETS SYNC
+   Uses a hidden HTML form instead of fetch().
+   This works when the quiz is opened directly from a
+   local .html file in the student's Downloads folder.
+========================================================= */
+
+function googleSheetsConnected(){
+    return GOOGLE_SHEETS_WEB_APP_URL &&
+           !GOOGLE_SHEETS_WEB_APP_URL.includes("PASTE_YOUR_GOOGLE_APPS_SCRIPT");
+}
+
+function sendToGoogleSheets(record, action="save"){
+    if(!googleSheetsConnected()){
+        console.warn("Google Sheets is not connected.");
+        return false;
+    }
+
+    try{
+        let frame = document.getElementById("googleSheetsSubmitFrame");
+
+        if(!frame){
+            frame = document.createElement("iframe");
+            frame.name = "googleSheetsSubmitFrame";
+            frame.id = "googleSheetsSubmitFrame";
+            frame.style.display = "none";
+            document.body.appendChild(frame);
+        }
+
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = GOOGLE_SHEETS_WEB_APP_URL;
+        form.target = "googleSheetsSubmitFrame";
+        form.style.display = "none";
+
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "payload";
+        input.value = JSON.stringify({
+            action: action,
+            record: record
+        });
+
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+
+        setTimeout(function(){
+            form.remove();
+        }, 3000);
+
+        return true;
+    }catch(error){
+        console.error("Google Sheets submission failed:", error);
+        return false;
+    }
+}
+
+/* Kept for compatibility with the existing quiz code. */
+async function syncRecordToGoogleSheets(record, action="save"){
+    const sent = sendToGoogleSheets(record, action);
+    return {ok: sent, sent: sent};
+}
+
+/*
+   Refresh from Google Sheets is kept as a separate feature.
+   Browsers may block cross-origin reading from a local HTML file,
+   so the local records remain available as a fallback.
+*/
+async function loadRecordsFromGoogleSheets(quizNumber){
+    if(!googleSheetsConnected()) return null;
+
+    try{
+        const url =
+            GOOGLE_SHEETS_WEB_APP_URL +
+            "?action=getRecords&quizNumber=" +
+            encodeURIComponent(quizNumber);
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        return data && data.ok && Array.isArray(data.records)
+            ? data.records
+            : null;
+    }catch(error){
+        console.warn("Google Sheets refresh unavailable:", error);
+        return null;
+    }
+}
+
+async function refreshRecordsFromGoogleSheets(){
+    if(!googleSheetsConnected()){
+        renderRecords();
+        showAdminStatus("Google Sheets is not connected yet.");
+        return false;
+    }
+
+    const sheetRecords =
+        await loadRecordsFromGoogleSheets(currentQuizNumber);
+
+    if(sheetRecords === null){
+        renderRecords();
+        showAdminStatus(
+            "Could not read Google Sheets from this local HTML file. " +
+            "New submissions can still be sent to Google Sheets."
+        );
+        return false;
+    }
+
+    records[currentQuizNumber] = sheetRecords;
+    saveRecords();
+    renderRecords();
+    showAdminStatus("Student records refreshed from Google Sheets.");
+    return true;
+}
+
+/* =========================================================
+   SUBMIT
+========================================================= */
+
+async function submitQuiz(autoSubmitted){
+
+    if(
+        quizSubmitted ||
+        submitting ||
+        !currentQuiz
+    ){
+        return;
+    }
+
+    if(!autoSubmitted){
+
+        const unanswered =
+            answers.filter(
+                answer=>!isAnswered(answer)
+            ).length;
+
+        if(unanswered){
+
+            if(!confirm(
+                "You have " +
+                unanswered +
+                " unanswered question(s). Submit anyway?"
+            )){
+                return;
+            }
+        }
+    }
+
+    submitting = true;
+
+    let correct = 0;
+
+    const detailedAnswers =
+        currentQuiz.questions.map(
+            (question,index)=>{
+
+            const studentAnswer =
+                answers[index];
+
+            const isCorrect =
+                checkQuestionAnswer(
+                    question,
+                    studentAnswer
+                );
+
+            if(isCorrect){
+                correct++;
+            }
+
+            let selectedText = "";
+
+            let correctText = "";
+
+            if(question.type === "multiple"){
+
+                selectedText =
+                    studentAnswer === null
+                        ? null
+                        : question.options[
+                            Number(studentAnswer)
+                        ];
+
+                correctText =
+                    question.options[
+                        Number(question.answer)
+                    ];
+            }
+
+            if(question.type === "identification"){
+
+                selectedText =
+                    studentAnswer || null;
+
+                correctText =
+                    question.acceptedAnswers.join(
+                        " / "
+                    );
+            }
+
+            if(question.type === "enumeration"){
+
+                selectedText =
+                    Array.isArray(studentAnswer)
+                        ? studentAnswer
+                            .filter(Boolean)
+                            .join(", ")
+                        : null;
+
+                correctText =
+                    question.requiredAnswers.join(
+                        ", "
+                    );
+            }
+
+            return {
+
+                number:index + 1,
+
+                type:question.type,
+
+                question:question.question,
+
+                studentAnswer,
+
+                selected:selectedText,
+
+                correct:correctText,
+
+                isCorrect
+            };
+        });
+
+    const total =
+        currentQuiz.questions.length;
+
+    const percentage =
+        total
+            ? Math.round(correct / total * 100)
+            : 0;
+
+    const record = {
+
+        id:generateId("record"),
+
+        attemptId,
+
+        quizNumber:currentStudentQuiz,
+
+        quizTitle:currentQuiz.title,
+
+        student:currentStudent,
+
+        section:currentStudentSection,
+
+        correct,
+
+        total,
+
+        percentage,
+
+        securityEvents,
+
+        automatic:autoSubmitted,
+
+        submittedAt:
+            new Date().toISOString(),
+
+        detailedAnswers
+    };
+
+    getRecords(currentStudentQuiz)
+        .push(record);
+
+    saveRecords();
+
+    // Automatically save the student's result to Google Sheets.
+    sendToGoogleSheets(record, "save");
+
+    quizSubmitted = true;
+    quizStarted = false;
+    submitting = false;
+
+    exitFullscreen();
+
+    showResult(record);
+}
+
+
+/* =========================================================
+   RESULT
+========================================================= */
+
+function showResult(record){
+
+    $("resultScore").textContent =
+        record.percentage + "%";
+
+    let message;
+
+    if(record.percentage >= 90){
+        message = "Excellent work!";
+    }else if(record.percentage >= 75){
+        message = "Great job!";
+    }else if(record.percentage >= 60){
+        message = "Good effort!";
+    }else{
+        message = "Keep practicing!";
+    }
+
+    if(record.automatic){
+
+        message +=
+            " Your quiz was automatically submitted after reaching three security events.";
+    }
+
+    $("resultMessage").textContent =
+        message;
+
+    $("resultInformation").innerHTML = `
+
+        <div class="card"
+        style="background:#f8fafc">
+
+            <p>
+                <strong>Quiz:</strong>
+                ${escapeHTML(record.quizTitle)}
+            </p>
+
+            <p>
+                <strong>Student:</strong>
+                ${escapeHTML(record.student)}
+            </p>
+
+            <p>
+                <strong>Class / Section:</strong>
+                ${escapeHTML(record.section)}
+            </p>
+
+            <p>
+                <strong>Score:</strong>
+                ${record.correct}/${record.total}
+                (${record.percentage}%)
+            </p>
+
+            <p>
+                <strong>Security Events:</strong>
+                ${record.securityEvents}
+            </p>
+
+            <p>
+                <strong>Submission:</strong>
+                ${record.automatic
+                    ? "Automatic"
+                    : "Manual"}
+            </p>
+
+        </div>
+    `;
+
+    showScreen("resultScreen");
+}
+
+
+/* =========================================================
+   SECURITY / SCREENSHOT BEST-EFFORT DETECTION
+========================================================= */
+
+/*
+ IMPORTANT:
+
+ A webpage cannot reliably detect every operating-system
+ screenshot.
+
+ This system detects:
+
+ 1. PrintScreen
+ 2. Windows screenshot shortcut combinations
+ 3. macOS screenshot shortcut combinations
+ 4. Leaving the browser/page
+ 5. Browser losing focus
+ 6. Visibility becoming hidden
+ 7. Exiting fullscreen during a quiz
+
+ Three security events = automatic submission.
+*/
+
+function securityEvent(reason){
+
+    if(
+        !quizStarted ||
+        quizSubmitted ||
+        submitting
+    ){
+        return;
+    }
+
+    securityEvents++;
+
+    $("securityCount").textContent =
+        securityEvents;
+
+    if(securityEvents === 1){
+
+        showSecurityWarning(
+            "Security event 1/3: " +
+            reason +
+            " Another security event may be recorded.",
+            false
+        );
+
+    }else if(securityEvents === 2){
+
+        showSecurityWarning(
+            "Security event 2/3: " +
+            reason +
+            " One more event will automatically submit the quiz.",
+            false
+        );
+
+    }else{
+
+        showSecurityWarning(
+            "Security event 3/3. The quiz is being submitted automatically.",
+            true
+        );
+
+        setTimeout(
+            ()=>submitQuiz(true),
+            500
+        );
+    }
+}
+
+function showSecurityWarning(
+    message,
+    danger=false
+){
+
+    const box =
+        $("securityWarning");
+
+    box.textContent =
+        message;
+
+    box.classList.toggle(
+        "danger",
+        danger
+    );
+
+    box.classList.remove("hidden");
+
+    clearTimeout(
+        showSecurityWarning.timer
+    );
+
+    showSecurityWarning.timer =
+        setTimeout(
+            ()=>{
+                box.classList.add("hidden");
+            },
+            5000
+        );
+}
+
+
+/*
+ Keyboard screenshot shortcuts.
+ These are only detectable if the browser exposes
+ the keyboard event.
+*/
+
+document.addEventListener(
+    "keydown",
+    event=>{
+
+        if(
+            !quizStarted ||
+            quizSubmitted
+        ){
+            return;
+        }
+
+        const key =
+            String(event.key || "").toLowerCase();
+
+        const code =
+            String(event.code || "");
+
+        let screenshotShortcut = false;
+
+        if(
+            key === "printscreen" ||
+            code === "PrintScreen"
+        ){
+            screenshotShortcut = true;
+        }
+
+        /*
+         Windows:
+         Win + Shift + S
+        */
+        if(
+            event.metaKey &&
+            event.shiftKey &&
+            key === "s"
+        ){
+            screenshotShortcut = true;
+        }
+
+        /*
+         macOS:
+         Cmd + Shift + 3
+         Cmd + Shift + 4
+         Cmd + Shift + 5
+        */
+        if(
+            event.metaKey &&
+            event.shiftKey &&
+            ["3","4","5"].includes(key)
+        ){
+            screenshotShortcut = true;
+        }
+
+        /*
+         Some systems/browsers may expose
+         Ctrl + Shift + S.
+        */
+        if(
+            event.ctrlKey &&
+            event.shiftKey &&
+            key === "s"
+        ){
+            screenshotShortcut = true;
+        }
+
+        if(screenshotShortcut){
+
+            event.preventDefault();
+
+            securityEvent(
+                "A screenshot-related keyboard shortcut was detected."
+            );
+
+            return;
+        }
+
+        /*
+         Block common copying / printing tools
+         while quiz is active.
+        */
+
+        if(event.ctrlKey || event.metaKey){
+
+            const blocked = [
+                "c",
+                "x",
+                "v",
+                "s",
+                "p",
+                "u"
+            ];
+
+            if(blocked.includes(key)){
+                event.preventDefault();
+            }
+        }
+
+        if(event.key === "F12"){
+            event.preventDefault();
+        }
+    }
+);
+
+
+/*
+ Page hidden.
+*/
+
+document.addEventListener(
+    "visibilitychange",
+    ()=>{
+
+        if(
+            !quizStarted ||
+            quizSubmitted
+        ){
+            return;
+        }
+
+        if(
+            document.visibilityState ===
+            "hidden"
+        ){
+
+            securityEvent(
+                "You left the quiz window or switched applications."
+            );
+        }
+    }
+);
+
+
+/*
+ Browser loses focus.
+*/
+
+window.addEventListener(
+    "blur",
+    ()=>{
+
+        if(
+            quizStarted &&
+            !quizSubmitted
+        ){
+
+            securityEvent(
+                "The quiz window lost focus."
+            );
+        }
+    }
+);
+
+
+/*
+ Fullscreen exit.
+*/
+
+document.addEventListener(
+    "fullscreenchange",
+    ()=>{
+
+        if(
+            quizStarted &&
+            !quizSubmitted &&
+            !document.fullscreenElement
+        ){
+
+            securityEvent(
+                "Fullscreen mode was exited."
+            );
+        }
+    }
+);
+
+
+/*
+ Disable context menu while testing.
+*/
+
+document.addEventListener(
+    "contextmenu",
+    event=>{
+
+        if(
+            quizStarted &&
+            !quizSubmitted
+        ){
+
+            event.preventDefault();
+        }
+    }
+);
+
+
+/*
+ Disable dragging.
+*/
+
+document.addEventListener(
+    "dragstart",
+    event=>{
+
+        if(
+            quizStarted &&
+            !quizSubmitted
+        ){
+
+            event.preventDefault();
+        }
+    }
+);
+
+
+/* =========================================================
+   FULLSCREEN
+========================================================= */
+
+function enterFullscreen(){
+
+    try{
+
+        if(
+            document.documentElement
+                .requestFullscreen
+        ){
+
+            document.documentElement
+                .requestFullscreen()
+                .catch(()=>{});
+        }
+
+    }catch(error){}
+}
+
+function exitFullscreen(){
+
+    try{
+
+        if(
+            document.fullscreenElement &&
+            document.exitFullscreen
+        ){
+
+            document.exitFullscreen()
+                .catch(()=>{});
+        }
+
+    }catch(error){}
+}
+
+
+/* =========================================================
+   TEACHER LOGIN
+========================================================= */
+
+function openTeacherLogin(){
+
+    $("teacherUsername").value = "";
+    $("teacherPassword").value = "";
+
+    $("teacherLoginError")
+        .classList.add("hidden");
+
+    showScreen(
+        "teacherLoginScreen"
+    );
+}
+
+function teacherLogin(){
+
+    const username =
+        $("teacherUsername")
+            .value
+            .trim();
+
+    const password =
+        $("teacherPassword")
+            .value;
+
+    if(
+        username !== DEMO_USERNAME ||
+        password !== DEMO_PASSWORD
+    ){
+
+        $("teacherLoginError").textContent =
+            "Incorrect username or password.";
+
+        $("teacherLoginError")
+            .classList.remove("hidden");
+
+        return;
+    }
+
+    sessionStorage.setItem(
+        SESSION_KEY,
+        "authenticated"
+    );
+
+    $("teacherDisplay").textContent =
+        username;
+
+    showAdminDashboard();
+}
+
+function isTeacher(){
+
+    return sessionStorage.getItem(
+        SESSION_KEY
+    ) === "authenticated";
+}
+
+function teacherLogout(){
+
+    sessionStorage.removeItem(
+        SESSION_KEY
+    );
+
+    showScreen(
+        "homeScreen"
+    );
+
+    renderHomeQuizzes();
+}
+
+function showAdminDashboard(){
+
+    if(!isTeacher()){
+
+        openTeacherLogin();
+
+        return;
+    }
+
+    showScreen("adminScreen");
+
+    renderAdminQuizTabs();
+
+    selectAdminQuiz(1);
+
+    showAdminSection("records");
+}
+
+
+/* =========================================================
+   ADMIN NAVIGATION
+========================================================= */
+
+function showAdminSection(section){
+
+    if(!isTeacher()){
+        openTeacherLogin();
+        return;
+    }
+
+    if(section === "records"){
+
+        $("recordsSection")
+            .classList
+            .remove("hidden");
+
+        $("editorSection")
+            .classList
+            .add("hidden");
+
+        $("recordsButton").className =
+            "btn btn-primary";
+
+        $("editorButton").className =
+            "btn btn-secondary";
+
+        renderRecords();
+
+    }else{
+
+        $("recordsSection")
+            .classList
+            .add("hidden");
+
+        $("editorSection")
+            .classList
+            .remove("hidden");
+
+        $("recordsButton").className =
+            "btn btn-secondary";
+
+        $("editorButton").className =
+            "btn btn-primary";
+
+        loadEditor();
+    }
+}
+
+function renderAdminQuizTabs(){
+
+    const container =
+        $("adminQuizTabs");
+
+    container.innerHTML = "";
+
+    for(let i=1;i<=10;i++){
+
+        const button =
+            document.createElement("button");
+
+        button.className =
+            "quiz-tab";
+
+        button.textContent =
+            "Quiz " + i;
+
+        button.onclick =
+            ()=>selectAdminQuiz(i);
+
+        container.appendChild(button);
+    }
+}
+
+function selectAdminQuiz(number){
+
+    if(!isTeacher()){
+        openTeacherLogin();
+        return;
+    }
+
+    currentQuizNumber =
+        number;
+
+    const quiz =
+        getQuiz(number);
+
+    document
+        .querySelectorAll(".quiz-tab")
+        .forEach(
+            (button,index)=>{
+
+            button.classList.toggle(
+                "active",
+                index + 1 === number
+            );
+        }
+    );
+
+    $("selectedQuizName").textContent =
+        "Quiz " +
+        number +
+        " — " +
+        quiz.title;
+
+    $("selectedQuizCode").textContent =
+        "Access Code: " +
+        (quiz.code || "Not set");
+
+    loadEditor();
+
+    renderRecords();
+}
+
+
+/* =========================================================
+   QUIZ EDITOR
+========================================================= */
+
+function loadEditor(){
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    $("quizTitleInput").value =
+        quiz.title;
+
+    $("quizCodeInput").value =
+        quiz.code || "";
+
+    $("quizInstructionsInput").value =
+        quiz.instructions || "";
+
+    renderQuestionEditors();
+}
+
+function renderQuestionEditors(){
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    const container =
+        $("questionEditors");
+
+    container.innerHTML = "";
+
+    quiz.questions.forEach(
+        (question,index)=>{
+
+        const editor =
+            document.createElement("div");
+
+        editor.className =
+            "question-editor";
+
+        editor.innerHTML = `
+
+            <div class="question-editor-header">
+
+                <h3>
+                    Question ${index + 1}
+                </h3>
+
+                <button
+                    class="btn btn-danger"
+                    type="button"
+                    onclick="deleteQuestion(${index})">
+                    Delete
+                </button>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>
+                    Question Type
+                </label>
+
+                <select
+                    id="type_${index}"
+                    onchange="changeQuestionType(${index})">
+
+                    <option value="multiple">
+                        Multiple Choice
+                    </option>
+
+                    <option value="identification">
+                        Identification
+                    </option>
+
+                    <option value="enumeration">
+                        Enumeration
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>
+                    Question
+                </label>
+
+                <textarea
+                    id="question_${index}"
+                    placeholder="Enter question..."
+                ></textarea>
+
+            </div>
+
+            <div id="questionSettings_${index}">
+            </div>
+        `;
+
+        container.appendChild(editor);
+
+        $("type_" + index).value =
+            question.type;
+
+        $("question_" + index).value =
+            question.question;
+
+        $("question_" + index)
+            .addEventListener(
+                "input",
+                function(){
+
+                    quiz.questions[index]
+                        .question =
+                        this.value;
+                }
+            );
+
+        renderQuestionTypeSettings(index);
+    });
+}
+
+function changeQuestionType(index){
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    const old =
+        quiz.questions[index];
+
+    const type =
+        $("type_" + index).value;
+
+    if(type === old.type){
+        return;
+    }
+
+    const question =
+        createQuestion(type);
+
+    question.question =
+        old.question || question.question;
+
+    quiz.questions[index] =
+        question;
+
+    renderQuestionEditors();
+
+    showAdminStatus(
+        "Question type changed."
+    );
+}
+
+function renderQuestionTypeSettings(index){
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    const question =
+        quiz.questions[index];
+
+    const container =
+        $("questionSettings_" + index);
+
+    if(question.type === "multiple"){
+
+        renderMultipleEditor(
+            container,
+            question,
+            index
+        );
+
+        return;
+    }
+
+    if(question.type === "identification"){
+
+        renderIdentificationEditor(
+            container,
+            question,
+            index
+        );
+
+        return;
+    }
+
+    if(question.type === "enumeration"){
+
+        renderEnumerationEditor(
+            container,
+            question,
+            index
+        );
+
+        return;
+    }
+}
+
+
+/* =========================================================
+   MULTIPLE CHOICE EDITOR
+========================================================= */
+
+function renderMultipleEditor(
+    container,
+    question,
+    index
+){
+
+    container.innerHTML = `
+
+        <div class="type-settings">
+
+            <h3>Multiple Choice Settings</h3>
+
+            <div class="small"
+            style="margin-bottom:12px">
+                Add choices and select the correct answer.
+            </div>
+
+            <div id="multipleOptions_${index}">
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                onclick="addMultipleChoiceOption(${index})">
+                + Add Choice
+            </button>
+
+            <div class="form-group"
+            style="margin-top:15px">
+
+                <label>
+                    Correct Answer
+                </label>
+
+                <select
+                    id="multipleCorrect_${index}">
+                </select>
+
+            </div>
+
+        </div>
+    `;
+
+    renderMultipleOptions(index);
+}
+
+function renderMultipleOptions(index){
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    const question =
+        quiz.questions[index];
+
+    const container =
+        $("multipleOptions_" + index);
+
+    const select =
+        $("multipleCorrect_" + index);
+
+    container.innerHTML = "";
+    select.innerHTML = "";
+
+    question.options.forEach(
+        (option,optionIndex)=>{
+
+        const row =
+            document.createElement("div");
+
+        row.className =
+            "option-editor";
+
+        const letter =
+            document.createElement("div");
+
+        letter.className =
+            "option-letter";
+
+        letter.textContent =
+            String.fromCharCode(
+                65 + optionIndex
+            );
+
+        const input =
+            document.createElement("input");
+
+        input.type = "text";
+        input.value = option;
+
+        input.addEventListener(
+            "input",
+            ()=>{
+
+                question.options[
+                    optionIndex
+                ] = input.value;
+
+                renderMultipleCorrectSelect(
+                    index
+                );
+            }
+        );
+
+        const remove =
+            document.createElement("button");
+
+        remove.type = "button";
+        remove.className =
+            "btn btn-danger";
+
+        remove.textContent =
+            "Remove";
+
+        remove.onclick =
+            ()=>removeMultipleChoiceOption(
+                index,
+                optionIndex
+            );
+
+        row.appendChild(letter);
+        row.appendChild(input);
+        row.appendChild(remove);
+
+        container.appendChild(row);
+    });
+
+    renderMultipleCorrectSelect(index);
+}
+
+function renderMultipleCorrectSelect(index){
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    const question =
+        quiz.questions[index];
+
+    const select =
+        $("multipleCorrect_" + index);
+
+    if(!select){
+        return;
+    }
+
+    select.innerHTML = "";
+
+    question.options.forEach(
+        (option,optionIndex)=>{
+
+        const choice =
+            document.createElement("option");
+
+        choice.value =
+            optionIndex;
+
+        choice.textContent =
+            String.fromCharCode(
+                65 + optionIndex
+            ) +
+            " — " +
+            option;
+
+        select.appendChild(choice);
+    });
+
+    if(
+        question.answer >= 0 &&
+        question.answer <
+        question.options.length
+    ){
+
+        select.value =
+            question.answer;
+    }
+
+    select.onchange =
+        ()=>{
+            question.answer =
+                Number(select.value);
+        };
+}
+
+function addMultipleChoiceOption(index){
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    const question =
+        quiz.questions[index];
+
+    if(question.options.length >= 6){
+
+        alert(
+            "Maximum of 6 choices."
+        );
+
+        return;
+    }
+
+    question.options.push(
+        "New Choice"
+    );
+
+    renderQuestionEditors();
+}
+
+function removeMultipleChoiceOption(
+    index,
+    optionIndex
+){
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    const question =
+        quiz.questions[index];
+
+    if(question.options.length <= 2){
+
+        alert(
+            "Multiple choice questions need at least 2 choices."
+        );
+
+        return;
+    }
+
+    question.options.splice(
+        optionIndex,
+        1
+    );
+
+    if(question.answer === optionIndex){
+
+        question.answer = 0;
+
+    }else if(
+        question.answer > optionIndex
+    ){
+
+        question.answer--;
+    }
+
+    renderQuestionEditors();
+}
+
+
+/* =========================================================
+   IDENTIFICATION EDITOR
+========================================================= */
+
+function renderIdentificationEditor(
+    container,
+    question,
+    index
+){
+
+    container.innerHTML = `
+
+        <div class="type-settings">
+
+            <h3>Identification Settings</h3>
+
+            <p class="small">
+                Add every answer that should be accepted.
+                Answers are compared without regard to
+                capitalization or extra spaces.
+            </p>
+
+            <div id="acceptedAnswers_${index}">
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                onclick="addAcceptedAnswer(${index})">
+                + Add Accepted Answer
+            </button>
+
+        </div>
+    `;
+
+    renderAcceptedAnswers(index);
+}
+
+function renderAcceptedAnswers(index){
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    const question =
+        quiz.questions[index];
+
+    const container =
+        $("acceptedAnswers_" + index);
+
+    container.innerHTML = "";
+
+    question.acceptedAnswers.forEach(
+        (answer,answerIndex)=>{
+
+        const row =
+            document.createElement("div");
+
+        row.className =
+            "accepted-answer";
+
+        const input =
+            document.createElement("input");
+
+        input.type = "text";
+        input.value = answer;
+
+        input.placeholder =
+            "Accepted answer";
+
+        input.addEventListener(
+            "input",
+            ()=>{
+                question.acceptedAnswers[
+                    answerIndex
+                ] = input.value;
+            }
+        );
+
+        const button =
+            document.createElement("button");
+
+        button.type = "button";
+        button.className =
+            "btn btn-danger";
+
+        button.textContent =
+            "Remove";
+
+        button.onclick =
+            ()=>{
+
+            if(
+                question.acceptedAnswers
+                    .length <= 1
+            ){
+
+                alert(
+                    "At least one accepted answer is required."
+                );
+
+                return;
+            }
+
+            question.acceptedAnswers
+                .splice(
+                    answerIndex,
+                    1
+                );
+
+            renderQuestionEditors();
+        };
+
+        row.appendChild(input);
+        row.appendChild(button);
+
+        container.appendChild(row);
+    });
+}
+
+function addAcceptedAnswer(index){
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    quiz.questions[index]
+        .acceptedAnswers
+        .push("New accepted answer");
+
+    renderQuestionEditors();
+}
+
+
+/* =========================================================
+   ENUMERATION EDITOR
+========================================================= */
+
+function renderEnumerationEditor(
+    container,
+    question,
+    index
+){
+
+    container.innerHTML = `
+
+        <div class="type-settings">
+
+            <h3>Enumeration Settings</h3>
+
+            <p class="small">
+                Add every required answer.
+                The student can enter the answers
+                in any order.
+            </p>
+
+            <div id="requiredAnswers_${index}">
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                onclick="addEnumerationAnswer(${index})">
+                + Add Required Answer
+            </button>
+
+        </div>
+    `;
+
+    renderEnumerationAnswers(index);
+}
+
+function renderEnumerationAnswers(index){
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    const question =
+        quiz.questions[index];
+
+    const container =
+        $("requiredAnswers_" + index);
+
+    container.innerHTML = "";
+
+    question.requiredAnswers.forEach(
+        (answer,answerIndex)=>{
+
+        const row =
+            document.createElement("div");
+
+        row.className =
+            "accepted-answer";
+
+        const input =
+            document.createElement("input");
+
+        input.type = "text";
+        input.value = answer;
+
+        input.placeholder =
+            "Required answer " +
+            (answerIndex + 1);
+
+        input.addEventListener(
+            "input",
+            ()=>{
+                question.requiredAnswers[
+                    answerIndex
+                ] = input.value;
+            }
+        );
+
+        const button =
+            document.createElement("button");
+
+        button.type = "button";
+        button.className =
+            "btn btn-danger";
+
+        button.textContent =
+            "Remove";
+
+        button.onclick =
+            ()=>{
+
+            if(
+                question.requiredAnswers
+                    .length <= 1
+            ){
+
+                alert(
+                    "At least one required answer is needed."
+                );
+
+                return;
+            }
+
+            question.requiredAnswers
+                .splice(
+                    answerIndex,
+                    1
+                );
+
+            renderQuestionEditors();
+        };
+
+        row.appendChild(input);
+        row.appendChild(button);
+
+        container.appendChild(row);
+    });
+}
+
+function addEnumerationAnswer(index){
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    quiz.questions[index]
+        .requiredAnswers
+        .push(
+            "New required answer"
+        );
+
+    renderQuestionEditors();
+}
+
+
+/* =========================================================
+   ADD / DELETE / SAVE QUESTIONS
+========================================================= */
+
+function addQuestion(){
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    quiz.questions.push(
+        createQuestion("multiple")
+    );
+
+    renderQuestionEditors();
+
+    showAdminStatus(
+        "New Multiple Choice question added."
+    );
+}
+
+function deleteQuestion(index){
+
+    if(!confirm(
+        "Delete Question " +
+        (index + 1) +
+        "?"
+    )){
+        return;
+    }
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    quiz.questions.splice(
+        index,
+        1
+    );
+
+    renderQuestionEditors();
+}
+
+function validateQuiz(quiz){
+
+    if(!quiz.title.trim()){
+
+        alert(
+            "Quiz title is required."
+        );
+
+        return false;
+    }
+
+    if(!quiz.code.trim()){
+
+        alert(
+            "Quiz access code is required."
+        );
+
+        return false;
+    }
+
+    for(
+        let i=0;
+        i<quiz.questions.length;
+        i++
+    ){
+
+        const question =
+            quiz.questions[i];
+
+        if(!question.question.trim()){
+
+            alert(
+                "Question " +
+                (i + 1) +
+                " is empty."
+            );
+
+            return false;
+        }
+
+        if(question.type === "multiple"){
+
+            if(
+                !Array.isArray(
+                    question.options
+                ) ||
+                question.options.length < 2
+            ){
+
+                alert(
+                    "Multiple Choice Question " +
+                    (i + 1) +
+                    " needs at least 2 choices."
+                );
+
+                return false;
+            }
+
+            if(
+                question.options.some(
+                    option =>
+                        !String(option).trim()
+                )
+            ){
+
+                alert(
+                    "Every multiple choice option must contain text."
+                );
+
+                return false;
+            }
+
+            if(
+                question.answer < 0 ||
+                question.answer >=
+                question.options.length
+            ){
+
+                alert(
+                    "Invalid correct answer in Question " +
+                    (i + 1)
+                );
+
+                return false;
+            }
+        }
+
+        if(
+            question.type ===
+            "identification"
+        ){
+
+            if(
+                !Array.isArray(
+                    question.acceptedAnswers
+                ) ||
+                !question.acceptedAnswers
+                    .some(
+                        answer =>
+                            String(answer).trim()
+                    )
+            ){
+
+                alert(
+                    "Identification Question " +
+                    (i + 1) +
+                    " needs at least one accepted answer."
+                );
+
+                return false;
+            }
+        }
+
+        if(
+            question.type ===
+            "enumeration"
+        ){
+
+            if(
+                !Array.isArray(
+                    question.requiredAnswers
+                ) ||
+                !question.requiredAnswers.length
+            ){
+
+                alert(
+                    "Enumeration Question " +
+                    (i + 1) +
+                    " needs required answers."
+                );
+
+                return false;
+            }
+
+            if(
+                question.requiredAnswers.some(
+                    answer =>
+                        !String(answer).trim()
+                )
+            ){
+
+                alert(
+                    "Every enumeration answer must contain text."
+                );
+
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+function saveQuiz(){
+
+    const quiz =
+        getQuiz(currentQuizNumber);
+
+    quiz.title =
+        $("quizTitleInput")
+            .value
+            .trim() ||
+        "Quiz " +
+        currentQuizNumber;
+
+    quiz.code =
+        $("quizCodeInput")
+            .value
+            .trim()
+            .toUpperCase();
+
+    quiz.instructions =
+        $("quizInstructionsInput")
+            .value;
+
+    if(!quiz.code){
+
+        alert(
+            "Please enter a quiz access code."
+        );
+
+        return;
+    }
+
+    if(!validateQuiz(quiz)){
+        return;
+    }
+
+    saveQuizzes();
+
+    selectAdminQuiz(
+        currentQuizNumber
+    );
+
+    renderHomeQuizzes();
+
+    showAdminStatus(
+        "Quiz saved successfully."
+    );
+}
+
+
+/* =========================================================
+   RECORDS
+========================================================= */
+
+function renderRecords(){
+
+    if(!isTeacher()){
+        return;
+    }
+
+    const all =
+        getRecords(
+            currentQuizNumber
+        );
+
+    const search =
+        $("recordSearch")
+            .value
+            .trim()
+            .toLowerCase();
+
+    const sectionFilter =
+        $("sectionFilter")
+            .value;
+
+    const sections = [
+        ...new Set(
+            all
+                .map(
+                    record =>
+                        record.section
+                )
+                .filter(Boolean)
+        )
+    ].sort();
+
+    const currentFilter =
+        sectionFilter;
+
+    $("sectionFilter").innerHTML =
+        `<option value="">
+            All Classes / Sections
+        </option>` +
+        sections
+            .map(
+                section =>
+                    `<option value="${
+                        escapeHTML(section)
+                    }">
+                        ${
+                            escapeHTML(section)
+                        }
+                    </option>`
+            )
+            .join("");
+
+    $("sectionFilter").value =
+        sections.includes(currentFilter)
+            ? currentFilter
+            : "";
+
+    const filtered =
+        all.filter(record=>{
+
+        const studentMatch =
+            !search ||
+            record.student
+                .toLowerCase()
+                .includes(search) ||
+            String(record.section || "")
+                .toLowerCase()
+                .includes(search);
+
+        const sectionMatch =
+            !sectionFilter ||
+            record.section ===
+            sectionFilter;
+
+        return studentMatch &&
+            sectionMatch;
+    });
+
+    const students =
+        new Set(
+            all.map(
+                record=>record.student
+            )
+        ).size;
+
+    const sectionCount =
+        new Set(
+            all
+                .map(
+                    record=>record.section
+                )
+                .filter(Boolean)
+        ).size;
+
+    const average =
+        all.length
+            ? Math.round(
+                all.reduce(
+                    (sum,record)=>
+                        sum +
+                        record.percentage,
+                    0
+                ) / all.length
+            )
+            : 0;
+
+    const securityTotal =
+        all.reduce(
+            (sum,record)=>
+                sum +
+                Number(
+                    record.securityEvents || 0
+                ),
+            0
+        );
+
+    $("statSubmissions").textContent =
+        all.length;
+
+    $("statStudents").textContent =
+        students;
+
+    $("statSections").textContent =
+        sectionCount;
+
+    $("statAverage").textContent =
+        average + "%";
+
+    $("statSecurity").textContent =
+        securityTotal;
+
+    const container =
+        $("recordsContainer");
+
+    if(!filtered.length){
+
+        container.innerHTML = `
+
+            <div class="card center"
+            style="background:#f8fafc">
+
+                <h3>No Records</h3>
+
+                <p class="small">
+                    There are no student submissions
+                    matching your search.
+                </p>
+
+            </div>
+        `;
+
+        return;
+    }
+
+    filtered.sort(
+        (a,b)=>
+            new Date(b.submittedAt) -
+            new Date(a.submittedAt)
+    );
+
+    container.innerHTML = `
+
+        <div class="records-wrap">
+
+        <table class="records-table">
+
+        <thead>
+        <tr>
+            <th>Student</th>
+            <th>Class / Section</th>
+            <th>Score</th>
+            <th>Security</th>
+            <th>Submission</th>
+            <th>Date</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        ${filtered.map(record=>{
+
+            const badge =
+                record.percentage >= 75
+                    ? "badge-green"
+                    : record.percentage >= 60
+                        ? "badge-yellow"
+                        : "badge-red";
+
+            return `
+
+                <tr>
+
+                    <td>
+                        <strong>
+                            ${
+                                escapeHTML(
+                                    record.student
+                                )
+                            }
+                        </strong>
+                    </td>
+
+                    <td>
+                        <span class="badge badge-blue">
+                            ${
+                                escapeHTML(
+                                    record.section
+                                )
+                            }
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <span class="badge ${badge}">
+                            ${
+                                record.percentage
+                            }%
+                        </span>
+
+                        <div class="small">
+                            ${
+                                record.correct
+                            }/${record.total}
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        <span class="badge ${
+                            Number(
+                                record.securityEvents
+                            ) >= 2
+                                ? "badge-red"
+                                : "badge-green"
+                        }">
+
+                            ${
+                                record.securityEvents || 0
+                            }
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <span class="badge ${
+                            record.automatic
+                                ? "badge-yellow"
+                                : "badge-green"
+                        }">
+
+                            ${
+                                record.automatic
+                                    ? "Automatic"
+                                    : "Manual"
+                            }
+
+                        </span>
+
+                    </td>
+
+                    <td>
+                        ${
+                            escapeHTML(
+                                formatDate(
+                                    record.submittedAt
+                                )
+                            )
+                        }
+                    </td>
+
+                    <td>
+
+                        <button
+                            class="btn btn-primary"
+                            onclick="viewRecord('${record.id}')">
+                            View
+                        </button>
+                         <button
+                             class="btn btn-danger"
+                             onclick="deleteRecord('${record.id}')">
+                             Delete
+                         </button>
+
+                    </td>
+
+                </tr>
+            `;
+
+        }).join("")}
+
+        </tbody>
+
+        </table>
+
+        </div>
+    `;
+}
+
+
+/* =========================================================
+   RECORD DETAIL
+========================================================= */
+
+function viewRecord(id){
+
+    const record =
+        getRecords(
+            currentQuizNumber
+        ).find(
+            item=>item.id === id
+        );
+
+    if(!record){
+
+        alert(
+            "Record not found."
+        );
+
+        return;
+    }
+
+    currentRecordId = id;
+
+    $("detailName").textContent =
+        record.student;
+
+    $("detailMeta").innerHTML = `
+
+        <strong>Class / Section:</strong>
+        ${
+            escapeHTML(
+                record.section
+            )
+        }
+
+        &nbsp; | &nbsp;
+
+        <strong>Quiz:</strong>
+        ${
+            escapeHTML(
+                record.quizTitle
+            )
+        }
+
+        &nbsp; | &nbsp;
+
+        <strong>Score:</strong>
+        ${record.percentage}%
+
+        &nbsp; | &nbsp;
+
+        <strong>Security Events:</strong>
+        ${record.securityEvents || 0}
+
+        &nbsp; | &nbsp;
+
+        <strong>Submitted:</strong>
+        ${
+            escapeHTML(
+                formatDate(
+                    record.submittedAt
+                )
+            )
+        }
+    `;
+
+    $("detailAnswers").innerHTML =
+        record.detailedAnswers
+            .map(answer=>{
+
+            let className =
+                "answer-review";
+
+            if(
+                !isAnswered(
+                    answer.studentAnswer
+                )
+            ){
+
+                className +=
+                    " unanswered";
+
+            }else if(
+                answer.isCorrect
+            ){
+
+                className +=
+                    " correct";
+
+            }else{
+
+                className +=
+                    " wrong";
+            }
+
+            let studentText =
+                answer.selected;
+
+            if(
+                answer.type ===
+                "enumeration" &&
+                Array.isArray(
+                    answer.studentAnswer
+                )
+            ){
+
+                studentText =
+                    answer.studentAnswer
+                        .filter(Boolean)
+                        .join(", ");
+            }
+
+            return `
+
+                <div class="${className}">
+
+                    <div class="question-type">
+                        ${
+                            getQuestionTypeName(
+                                answer.type
+                            )
+                        }
+                    </div>
+
+                    <strong>
+                        Question ${answer.number}
+                    </strong>
+
+                    <p>
+                        ${
+                            escapeHTML(
+                                answer.question
+                            )
+                        }
+                    </p>
+
+                    <p class="small">
+
+                        <strong>
+                            Student Answer:
+                        </strong>
+
+                        ${
+                            studentText
+                                ? escapeHTML(
+                                    studentText
+                                )
+                                : "No answer"
+                        }
+
+                    </p>
+
+                    <p class="small">
+
+                        <strong>
+                            Correct Answer:
+                        </strong>
+
+                        ${
+                            escapeHTML(
+                                answer.correct
+                            )
+                        }
+
+                    </p>
+
+                    <span class="badge ${
+                        !isAnswered(
+                            answer.studentAnswer
+                        )
+                            ? "badge-yellow"
+                            : answer.isCorrect
+                                ? "badge-green"
+                                : "badge-red"
+                    }">
+
+                        ${
+                            !isAnswered(
+                                answer.studentAnswer
+                            )
+                                ? "Unanswered"
+                                : answer.isCorrect
+                                    ? "Correct"
+                                    : "Incorrect"
+                        }
+
+                    </span>
+
+                </div>
+            `;
+
+        })
+        .join("");
+
+    $("recordDetail")
+        .classList
+        .remove("hidden");
+}
+
+function closeRecordDetail(){
+
+    $("recordDetail")
+        .classList
+        .add("hidden");
+}
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+function showAdminStatus(message){
+
+    const box =
+        $("adminStatus");
+
+    box.textContent =
+        message;
+
+    box.classList.remove(
+        "hidden"
+    );
+
+    clearTimeout(
+        showAdminStatus.timer
+    );
+
+    showAdminStatus.timer =
+        setTimeout(
+            ()=>{
+                box.classList.add(
+                    "hidden"
+                );
+            },
+            4000
+        );
+}
+
+
+/* =========================================================
+   EXPORT / IMPORT
+========================================================= */
+
+function download(
+    content,
+    filename,
+    type
+){
+
+    const blob =
+        new Blob(
+            [content],
+            {type}
+        );
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const link =
+        document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(
+        ()=>URL.revokeObjectURL(url),
+        1000
+    );
+}
+
+function exportQuiz(){
+
+    const quiz =
+        getQuiz(
+            currentQuizNumber
+        );
+
+    download(
+        JSON.stringify(
+            quiz,
+            null,
+            2
+        ),
+        "Quiz_" +
+        currentQuizNumber +
+        ".json",
+        "application/json"
+    );
+}
+
+function importQuiz(event){
+
+    const file =
+        event.target.files[0];
+
+    if(!file){
+        return;
+    }
+
+    const reader =
+        new FileReader();
+
+    reader.onload =
+        function(e){
+
+        try{
+
+            const imported =
+                JSON.parse(
+                    e.target.result
+                );
+
+            repairQuiz(
+                imported,
+                currentQuizNumber
+            );
+
+            if(!validateQuiz(imported)){
+                return;
+            }
+
+            imported.id =
+                currentQuizNumber;
+
+            quizzes[
+                currentQuizNumber
+            ] = clone(imported);
+
+            saveQuizzes();
+
+            selectAdminQuiz(
+                currentQuizNumber
+            );
+
+            renderHomeQuizzes();
+
+            showAdminStatus(
+                "Quiz imported successfully."
+            );
+
+        }catch(error){
+
+            alert(
+                "Unable to import quiz."
+            );
+        }
+    };
+
+    reader.readAsText(file);
+
+    event.target.value = "";
+}
+
+function exportRecords(){
+
+    const data = {
+
+        quiz:
+            getQuiz(
+                currentQuizNumber
+            ),
+
+        records:
+            getRecords(
+                currentQuizNumber
+            ),
+
+        exportedAt:
+            new Date().toISOString()
+    };
+
+    download(
+        JSON.stringify(
+            data,
+            null,
+            2
+        ),
+        "Quiz_" +
+        currentQuizNumber +
+        "_Records.json",
+        "application/json"
+    );
+}
+
+function exportAllData(){
+
+    download(
+        JSON.stringify(
+            {
+                quizzes,
+                records,
+                exportedAt:
+                    new Date().toISOString()
+            },
+            null,
+            2
+        ),
+        "ClassQuiz_All_Data.json",
+        "application/json"
+    );
+}
+
+
+/* =========================================================
+   CLEAR RECORDS
+========================================================= */
+
+function deleteRecord(id){
+
+    if(!isTeacher()){
+        return;
+    }
+
+    const recordsForQuiz =
+        getRecords(currentQuizNumber);
+
+    const index =
+        recordsForQuiz.findIndex(
+            record => record.id === id
+        );
+
+    if(index === -1){
+        alert("Student record not found.");
+        return;
+    }
+
+    const record =
+        recordsForQuiz[index];
+
+    if(!confirm(
+        "Delete the record for " +
+        record.student +
+        " (" +
+        record.section +
+        ")?\n\n" +
+        "Score: " +
+        record.percentage +
+        "%\n\n" +
+        "This action cannot be undone."
+    )){
+        return;
+    }
+
+    recordsForQuiz.splice(index, 1);
+    saveRecords();
+
+    // Delete the same record from Google Sheets.
+    sendToGoogleSheets(record, "delete");
+
+    if(currentRecordId === id){
+        currentRecordId = null;
+        closeRecordDetail();
+    }
+
+    renderRecords();
+
+    showAdminStatus(
+        "Student record deleted successfully."
+    );
+}
+
+
+function deleteCurrentRecord(){
+
+    if(!currentRecordId){
+        alert("No student record is selected.");
+        return;
+    }
+
+    deleteRecord(currentRecordId);
+}
+
+
+function clearRecords(){
+
+    const existing =
+        getRecords(
+            currentQuizNumber
+        );
+
+    if(!existing.length){
+
+        alert(
+            "There are no records to delete."
+        );
+
+        return;
+    }
+
+    if(!confirm(
+        "Delete ALL records for Quiz " +
+        currentQuizNumber +
+        "?"
+    )){
+
+        return;
+    }
+
+    const confirmation =
+        prompt(
+            "Type DELETE to confirm:"
+        );
+
+    if(
+        confirmation !==
+        "DELETE"
+    ){
+
+        return;
+    }
+
+        records[
+        currentQuizNumber
+    ] = [];
+
+    saveRecords();
+
+    // Delete all records for this quiz from Google Sheets.
+    if(googleSheetsConnected()){
+        sendToGoogleSheets(
+            {quizNumber: currentQuizNumber},
+            "deleteAll"
+        );
+    }
+
+    currentRecordId = null;
+    closeRecordDetail();
+
+    renderRecords();
+
+    showAdminStatus(
+        "Quiz records deleted."
+    );
+}
+
+
+/* =========================================================
+   HOME
+========================================================= */
+
+function goHome(){
+
+    if(
+        quizStarted &&
+        !quizSubmitted
+    ){
+
+        if(!confirm(
+            "Your quiz is still in progress. Leave the quiz?"
+        )){
+
+            return;
+        }
+    }
+
+    quizStarted = false;
+
+    exitFullscreen();
+
+    showScreen(
+        "homeScreen"
+    );
+
+    renderHomeQuizzes();
+}
+
+
+
+function updateGoogleSheetsStatus(){
+    const box = $("googleSheetsStatus");
+    if(!box) return;
+
+    if(googleSheetsConnected()){
+        box.textContent = "Google Sheets: Connected";
+        box.style.color = "#166534";
+        box.style.fontWeight = "800";
+    }else{
+        box.textContent = "Google Sheets: Not connected — paste your Web App URL in GOOGLE_SHEETS_WEB_APP_URL.";
+        box.style.color = "#92400e";
+        box.style.fontWeight = "800";
+    }
+}
+
+/* =========================================================
+   INITIALIZE
+========================================================= */
+
+window.addEventListener(
+    "load",
+    ()=>{
+
+        quizzes =
+            loadQuizzes();
+
+        records =
+            loadRecords();
+
+        renderHomeQuizzes();
+        updateGoogleSheetsStatus();
+
+        if(isTeacher()){
+
+            $("teacherDisplay")
+                .textContent =
+                "teacher";
+
+            showAdminDashboard();
+
+        }else{
+
+            showScreen(
+                "homeScreen"
+            );
+        }
+    }
+);
+
+</script>
+
+
+<script>
+/* =========================================================
+   FIX: TEACHER DASHBOARD BUTTON
+   Ensures the button is clickable even if its inline handler
+   was lost/overridden.
+========================================================= */
+(function(){
+    function bindTeacherDashboardButton(){
+        const buttons = Array.from(document.querySelectorAll("button, .btn, .quiz-card"));
+
+        const dashboardButton = buttons.find(function(el){
+            return (el.textContent || "").trim().toLowerCase() === "teacher dashboard";
+        });
+
+        if(!dashboardButton || dashboardButton.dataset.dashboardFixed === "1"){
+            return;
+        }
+
+        dashboardButton.dataset.dashboardFixed = "1";
+
+        dashboardButton.style.cursor = "pointer";
+        dashboardButton.style.pointerEvents = "auto";
+
+        dashboardButton.addEventListener("click", function(event){
+            event.preventDefault();
+            event.stopPropagation();
+
+            /* Use the existing teacher-login/dashboard function if present. */
+            if(typeof showTeacherLogin === "function"){
+                showTeacherLogin();
+                return;
+            }
+
+            if(typeof showTeacherLoginModal === "function"){
+                showTeacherLoginModal();
+                return;
+            }
+
+            if(typeof openTeacherLogin === "function"){
+                openTeacherLogin();
+                return;
+            }
+
+            /* If already authenticated, open the dashboard directly. */
+            if(typeof isTeacher === "function" && isTeacher()){
+                if(typeof showAdminDashboard === "function"){
+                    showAdminDashboard();
+                    return;
+                }
+            }
+
+            /* Last-resort: find an existing teacher login screen. */
+            const loginScreen =
+                document.getElementById("teacherLoginScreen") ||
+                document.getElementById("teacherScreen") ||
+                document.getElementById("loginScreen");
+
+            if(loginScreen){
+                loginScreen.classList.remove("hidden");
+                loginScreen.style.display = "";
+            }else{
+                alert("Teacher login screen could not be opened.");
+            }
+        }, true);
+    }
+
+    if(document.readyState === "loading"){
+        document.addEventListener("DOMContentLoaded", bindTeacherDashboardButton);
+    }else{
+        bindTeacherDashboardButton();
+    }
+
+    window.addEventListener("load", bindTeacherDashboardButton);
+})();
+</script>
+
+</body>
+</html>
