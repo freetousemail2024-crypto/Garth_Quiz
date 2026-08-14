@@ -1086,7 +1086,15 @@ style="background:#f8fafc;border:1px solid #e2e8f0">
 <div class="button-row">
 
 <button class="btn btn-success" onclick="saveQuiz()">
-Save Quiz
+Save Quiz Online
+</button>
+
+<button class="btn btn-warning" onclick="publishAllQuizzes()">
+Publish All Quizzes
+</button>
+
+<button class="btn btn-secondary" onclick="refreshQuizData()">
+Refresh from Google Sheets
 </button>
 
 <button class="btn btn-primary" onclick="addQuestion()">
@@ -1503,6 +1511,106 @@ function saveQuizzes(){
         QUIZ_KEY,
         JSON.stringify(quizzes)
     );
+}
+
+/* =========================================================
+   REMOTE QUIZ DATA — GOOGLE SHEETS
+   The quiz definitions are stored centrally so the teacher
+   can edit them online and every student sees the same data.
+========================================================= */
+
+function saveQuizToGoogleSheets(quiz){
+    if(!googleSheetsConnected()) return false;
+
+    try{
+        let frame = document.getElementById("googleQuizSubmitFrame");
+
+        if(!frame){
+            frame = document.createElement("iframe");
+            frame.name = "googleQuizSubmitFrame";
+            frame.id = "googleQuizSubmitFrame";
+            frame.style.display = "none";
+            document.body.appendChild(frame);
+        }
+
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = GOOGLE_SHEETS_WEB_APP_URL;
+        form.target = "googleQuizSubmitFrame";
+        form.style.display = "none";
+
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "payload";
+        input.value = JSON.stringify({
+            action: "saveQuiz",
+            quiz: quiz
+        });
+
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+
+        setTimeout(()=>form.remove(), 3000);
+        return true;
+    }catch(error){
+        console.error("Quiz save failed:", error);
+        return false;
+    }
+}
+
+function loadQuizzesFromGoogleSheets(onComplete){
+    if(!googleSheetsConnected()){
+        onComplete(null);
+        return;
+    }
+
+    const callbackName = "classQuizQuizCallback_" + Date.now();
+    const script = document.createElement("script");
+    let finished = false;
+
+    function finish(data){
+        if(finished) return;
+        finished = true;
+        clearTimeout(timer);
+        try{ delete window[callbackName]; }catch(e){}
+        script.remove();
+        onComplete(data && data.ok && data.quizzes ? data.quizzes : null);
+    }
+
+    window[callbackName] = finish;
+
+    const timer = setTimeout(()=>finish(null), 10000);
+    script.onerror = ()=>finish(null);
+    script.src = GOOGLE_SHEETS_WEB_APP_URL +
+        "?action=getQuizzes&callback=" +
+        encodeURIComponent(callbackName);
+
+    document.head.appendChild(script);
+}
+
+function syncQuizzesFromGoogleSheets(onComplete){
+    loadQuizzesFromGoogleSheets(function(remote){
+        if(remote){
+            const repaired = {};
+            for(let i=1;i<=10;i++){
+                if(remote[i]){
+                    repaired[i] = repairQuiz(remote[i], i);
+                }
+            }
+
+            // Keep any missing quiz slots from the local/default data.
+            const defaults = createDefaultQuizzes();
+            for(let i=1;i<=10;i++){
+                if(!repaired[i]) repaired[i] = quizzes[i] || defaults[i];
+            }
+
+            quizzes = repaired;
+            saveQuizzes();
+        }
+
+        if(typeof onComplete === "function") onComplete(!!remote);
+    });
 }
 
 function getQuiz(number){
@@ -4020,6 +4128,46 @@ function validateQuiz(quiz){
     return true;
 }
 
+function publishAllQuizzes(){
+    if(!isTeacher()) return;
+
+    if(!confirm("Publish all 10 quizzes currently in this browser to Google Sheets?\n\nThis will replace the online copy for each quiz.")){
+        return;
+    }
+
+    if(!googleSheetsConnected()){
+        showAdminStatus("Google Sheets is not connected.");
+        return;
+    }
+
+    let sent = 0;
+
+    for(let i=1;i<=10;i++){
+        const quiz = getQuiz(i);
+        if(saveQuizToGoogleSheets(clone(quiz))) sent++;
+    }
+
+    showAdminStatus(
+        "Published " + sent + " quiz(es) to Google Sheets. Wait a few seconds before students refresh."
+    );
+}
+
+function refreshQuizData(){
+    if(!isTeacher()) return;
+
+    showAdminStatus("Loading the latest quiz data from Google Sheets...");
+
+    syncQuizzesFromGoogleSheets(function(ok){
+        if(ok){
+            selectAdminQuiz(currentQuizNumber);
+            renderHomeQuizzes();
+            showAdminStatus("Latest quiz data loaded from Google Sheets.");
+        }else{
+            showAdminStatus("Could not load quiz data from Google Sheets.");
+        }
+    });
+}
+
 function saveQuiz(){
 
     const quiz =
@@ -4057,6 +4205,8 @@ function saveQuiz(){
 
     saveQuizzes();
 
+    const sent = saveQuizToGoogleSheets(clone(quiz));
+
     selectAdminQuiz(
         currentQuizNumber
     );
@@ -4064,7 +4214,9 @@ function saveQuiz(){
     renderHomeQuizzes();
 
     showAdminStatus(
-        "Quiz saved successfully."
+        sent
+            ? "Quiz saved online. Students will receive the updated quiz when they open/refresh the quiz."
+            : "Quiz saved on this device, but Google Sheets could not be reached."
     );
 }
 
@@ -4981,23 +5133,28 @@ window.addEventListener(
         records =
             loadRecords();
 
-        renderHomeQuizzes();
-        updateGoogleSheetsStatus();
+        // Load the central quiz definitions first. If Google Sheets
+        // is unavailable, the local copy remains as a fallback.
+        syncQuizzesFromGoogleSheets(function(){
 
-        if(isTeacher()){
+            renderHomeQuizzes();
+            updateGoogleSheetsStatus();
 
-            $("teacherDisplay")
-                .textContent =
-                "teacher";
+            if(isTeacher()){
 
-            showAdminDashboard();
+                $("teacherDisplay")
+                    .textContent =
+                    "teacher";
 
-        }else{
+                showAdminDashboard();
 
-            showScreen(
-                "homeScreen"
-            );
-        }
+            }else{
+
+                showScreen(
+                    "homeScreen"
+                );
+            }
+        });
     }
 );
 
